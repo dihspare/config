@@ -1,40 +1,30 @@
 # Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running ‘nixos-help’).
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, pkgs, ... }: {
+{ config, pkgs, inputs,  ... }:
 
-  imports = [
-    # Include the results of the hardware scan.
-    ./hardware-configuration.nix
-  ];
+{
+  imports =
+    [ # Include the results of the hardware scan.
+      ./hardware-configuration.nix
+    ];
 
-  # Bootloader configurations
+  # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Use the latest kernel
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # Use latest kernel.
+  boot.kernelPackages = pkgs.linuxPackages;
 
-  # Enable OpenGL/Graphics interface
-  hardware.graphics.enable = true;
-
-  # Load the NVIDIA driver for Xorg and Wayland
-  services.xserver.videoDrivers = [ "nvidia" ];
-
-  hardware.nvidia = {
-    # CRITICAL: Pascal cards must use the proprietary closed-source driver modules
-    open = false;
-
-    # Set the legacy 580 driver branch directly
-    branch = "legacy_580";
-
-    # Recommended for Wayland and overall desktop stability
-    modesetting.enable = true;
-  };
-
-  # Networking options
   networking.hostName = "nixos"; # Define your hostname.
+  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+
+  # Configure network proxy if necessary
+  # networking.proxy.default = "http://user:password@proxy:port/";
+  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+
+  # Enable networking
   networking.networkmanager.enable = true;
 
   # Set your time zone.
@@ -42,6 +32,49 @@
 
   # Select internationalisation properties.
   i18n.defaultLocale = "en_CA.UTF-8";
+
+
+
+nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+
+
+
+
+
+
+  # Enable OpenGL / graphics support
+hardware.graphics = {
+  enable = true;
+  enable32Bit = true;
+};
+
+# Tell Xorg and Wayland to use the nvidia driver
+services.xserver.videoDrivers = [ "nvidia" ];
+
+# Configure NVIDIA settings and target the 580 branch
+hardware.nvidia = {
+  modesetting.enable = true;
+  powerManagement.enable = true;
+  open = false; # Set to true if your specific card supports the open-source kernel module
+  nvidiaSettings = true;
+  package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
+};
+
+# Accept proprietary license
+nixpkgs.config.nvidia.acceptLicense = true;
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -71,15 +104,11 @@
     alsa.support32Bit = true;
     pulse.enable = true;
     # If you want to use JACK applications, uncomment this
-    #jack.enable = true;
-
-    # use the example session manager (no others are packaged yet so this is enabled by default,
-    # no need to redefine it in your config for now)
-    #media-session.enable = true;
+    # jack.enable = true;
   };
 
   # Enable touchpad support (enabled default in most desktopManager).
-  # services.xserver.libinput.enable = true;
+  # services.libinput.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users."dih" = {
@@ -92,19 +121,67 @@
     ];
   };
 
+
+
+
+  # configuration.nix (or any other file that you import)
+
+  programs.mango.enable = true;
+
+  programs.hyprland.enable = true;
+
+  programs.fish.enable = true;
+
+  #flatpak
+  services.flatpak.enable = true;
+
   # Install firefox.
   programs.firefox.enable = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
-  environment.systemPackages = with pkgs; [
-vim
-fastfetch
-wget
-  ];
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+   environment.systemPackages = with pkgs; [
+     vim
+     wget
+     hyfetch
+     fastfetch
+     pfetch
+     kitty
+     macchina
+     fetch
+     mango
+     foot
+     btop
+     bazaar
+     prismlauncher
+     vesktop
+     spotify
+     wine
+     steam
+     lavat
+     cava
+     hyprland
+     wofi
+     waybar
+     nwg-look
+     wmenu
+     wl-clipboard
+     grim
+     slurp
+     swaybg
+   ];
+
+
+
+
+   programs.steam = {
+  enable = true;
+  remotePlay.openFirewall = true;
+  dedicatedServer.openFirewall = true;
+};
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -125,12 +202,28 @@ wget
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
 
-  # This value determines the NixOS release from which the default
-  # settings for stateful data, like file locations and database versions
-  # on your system were taken. It‘s perfectly fine and recommended to leave
-  # this value at the release version of the first install of this system.
-  # Before changing this value read the documentation for this option
-  # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
   system.stateVersion = "26.05"; # Did you read the comment?
 
 }
