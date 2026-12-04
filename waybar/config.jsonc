@@ -1,0 +1,66 @@
+
+{
+	
+  "reload_style_on_change": true,
+  // the rest of your config…
+
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "spacing": 10,
+
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["cpu", "clock", "memory"],
+  "modules-right": ["network", "pulseaudio", "battery", "tray"],
+
+  "clock": {
+    "format": "{:%a %b %d  %H:%M}",
+    "tooltip": false
+  },
+ 
+  "hyprland/workspaces": {
+  "format": "{id}",
+  "sort-by": "number",
+  "on-click": "activate",
+  "on-scroll-up": "hyprctl dispatch workspace e+1",
+  "on-scroll-down": "hyprctl dispatch workspace e-1"
+},
+
+
+  "cpu": {
+    "format": "CPU {usage}%",
+    "tooltip": false
+  },
+
+  "memory": {
+    "format": "RAM {}%",
+    "tooltip": false
+  },
+
+  "network": {
+    "format-wifi": "Wi-Fi {signalStrength}%",
+    "format-ethernet": "ETH connected",
+    "format-disconnected": "Network down",
+    "tooltip": false
+  },
+
+  "pulseaudio": {
+    "format": "VOL {volume}%",
+    "format-muted": "VOL muted",
+    "tooltip": false
+  },
+
+  "battery": {
+    "format": "BAT {capacity}%",
+    "format-charging": "BAT {capacity}% +",
+    "format-full": "BAT full",
+    "tooltip": false
+  },
+
+
+
+  "tray": {
+    "spacing": 8
+    
+  }
+}
