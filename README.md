@@ -1,1 +1,1 @@
-uses mango and waybar
+uses mango or umbriel and waybar
